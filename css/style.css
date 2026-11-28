@@ -88,6 +88,10 @@
   .pw-none{opacity:.45;font-size:.8em;align-self:center}
   #powerbox.gain,#mission.gain{animation:gain .7s}
   @keyframes gain{0%{transform:scale(1)}30%{transform:scale(1.3) rotate(-3deg);box-shadow:0 0 30px #ffd23f}100%{transform:scale(1)}}
+  /* pause + wardrobe, bottom right (open floor in front of the boss) */
+  #hudBtns{position:absolute;right:14px;bottom:12px;display:flex;gap:8px;padding:5px 8px;margin-right:var(--sr);margin-bottom:var(--sb)}
+  #hudBtns .hb{margin:0;font-size:clamp(18px,calc(2*var(--vw)),26px);padding:2px 10px;border-radius:12px}
+  html.compact #hudBtns{right:8px;bottom:6px;padding:3px 6px;gap:6px} html.compact #hudBtns .hb{font-size:17px;padding:1px 7px}
   #mission{position:absolute;left:14px;top:112px;max-width:min(calc(34*var(--vw)),420px);font-size:clamp(12px,calc(1.4*var(--vw)),18px);padding:3px 12px;text-align:left}
   #mission.done{border-color:#2fcf8a;background:rgba(228,255,239,.92)}
   #mission.failed{opacity:.55}
@@ -156,6 +160,7 @@
   #prompt{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:24;font-size:clamp(22px,calc(3.6*var(--vw)),46px);
           display:none;animation:pulse 1s infinite;white-space:nowrap}
   #reveal .big{font-size:clamp(70px,calc(14*var(--vw)),170px);line-height:1}
+  #reveal .big .sw{width:.7em;height:.7em;border-width:6px}
   #reveal .nm{font-size:clamp(24px,calc(4*var(--vw)),52px);color:var(--accent)}
   .shake{animation:shk .35s}
   @keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}

@@ -14,14 +14,15 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
 
 <div id="hud">
   <div id="stats" class="chip">🪙 <span id="coins">0</span> &nbsp; ⭐ <span id="stars">0</span> &nbsp; Lv <span id="lvl">1</span>
-    <button id="pauseBtn" class="hb" data-act="start" title="Pause">⏸</button></div>
+  </div>
+  <div id="hudBtns" class="chip"><button id="pauseBtn" class="hb" data-act="start" title="Pause">⏸</button><button id="wardBtn" class="hb" data-act="wardrobe" title="Wardrobe (the game waits)">👗</button></div>
   <div id="livesbox" class="chip" title="Your lives">💚💚💚</div>
   <div id="wordbox"><div id="emoji"></div><div id="blanks"></div><button id="speak" data-act="R1" title="Hear the word again">🔊</button>
     <div id="timer"><i></i></div><div id="wtag"></div></div>
@@ -133,10 +134,11 @@
     <h2>⏸ Paused</h2>
     <div class="btncol">
       <button class="btn lg go" data-act="A">▶ Keep playing</button>
+      <button class="btn" data-act="Y">👗 Wardrobe</button>
       <button class="btn" data-act="B">🏠 Back to hero select</button>
       <div class="btnrow"><button class="btn sm" data-act="music">🎵 Music</button><button class="btn sm" data-act="timer">⏱️ Timer</button><button class="btn sm" data-act="gfx">✨ Graphics</button></div>
     </div>
-    <div class="keys"><span class="b-x">✕</span> keep playing · <span class="b-o">○</span> hero select · M = music · T = timer · G = graphics quality</div>
+    <div class="keys"><span class="b-x">✕</span> keep playing · <span class="b-t">△</span> wardrobe · <span class="b-o">○</span> hero select · M = music · T = timer · G = graphics quality</div>
   </div>
 </div>
 
@@ -152,11 +154,11 @@
 
 <div id="reveal" class="screen">
   <div class="panel">
-    <h2>🎁 Treasure!</h2>
+    <h2 id="revTitle">🎁 Treasure!</h2>
     <div class="big" id="revIcon"></div>
     <div class="nm" id="revName"></div>
     <div id="revSub" style="margin:6px 0 10px"></div>
-    <div class="btnrow"><button class="btn lg go" data-act="A">Continue ▶</button></div>
+    <div class="btnrow" id="revBtns"><button class="btn lg go" data-act="A">Continue ▶</button></div>
   </div>
 </div>
 
@@ -179,18 +181,18 @@
   window.addEventListener('load',function(){ if(!window.__ready) window.__showLoadError(); });
 </script>
 <!-- load order matters: the files share one global scope -->
-<script src="js/settings.js?v=9"></script>
-<script src="js/audio.js?v=9"></script>
-<script src="js/engine.js?v=9"></script>
-<script src="js/tween.js?v=9"></script>
-<script src="js/fx.js?v=9"></script>
-<script src="js/finishers.js?v=9"></script>
-<script src="js/corridor.js?v=9"></script>
-<script src="js/places.js?v=9"></script>
-<script src="js/rig.js?v=9"></script>
-<script src="js/targets.js?v=9"></script>
-<script src="js/input.js?v=9"></script>
-<script src="js/game.js?v=9"></script>
-<script src="js/main.js?v=9"></script>
+<script src="js/settings.js?v=10"></script>
+<script src="js/audio.js?v=10"></script>
+<script src="js/engine.js?v=10"></script>
+<script src="js/tween.js?v=10"></script>
+<script src="js/fx.js?v=10"></script>
+<script src="js/finishers.js?v=10"></script>
+<script src="js/corridor.js?v=10"></script>
+<script src="js/places.js?v=10"></script>
+<script src="js/rig.js?v=10"></script>
+<script src="js/targets.js?v=10"></script>
+<script src="js/input.js?v=10"></script>
+<script src="js/game.js?v=10"></script>
+<script src="js/main.js?v=10"></script>
 </body>
 </html>

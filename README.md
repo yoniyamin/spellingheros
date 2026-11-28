@@ -252,5 +252,5 @@ matters**: `settings` → `audio` → `engine` → `tween` → `fx` → `corrido
   pooled and redrawn. Smoothing in the main loop uses `lerpK(k, dt)` so animations run at the same speed at 60, 120 or 144 Hz.
 - **Sharpness:** `applyResScale()` in `js/corridor.js` renders above CSS resolution on hi-DPI screens (Retina, phones), up to a
   budget of 1.6 million pixels (`PIX_BUDGET`); the automatic quality check in `js/main.js` can bring it back down.
-- **Browser cache:** `index.html` loads the scripts and the stylesheet with `?v=9`. Raise that number when you publish
+- **Browser cache:** `index.html` loads the scripts and the stylesheet with `?v=10`. Raise that number when you publish
   changed files, so phones and browsers fetch the new version instead of a cached old one (or use a hard refresh, Ctrl+F5).

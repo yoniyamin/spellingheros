@@ -80,6 +80,11 @@ const SFX = {
   shield(){ tone(880,.5,'sine',.16,620); tone(1320,.35,'triangle',.07); tone(2640,.2,'sine',.04); noise(.15,.12,5000,2500); },
   mission(){ [392,523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.18,null,i*.1)); [1047,1319].forEach(f=>tone(f,.9,'triangle',.1,null,.42)); SFX.coin(); },
   peek(){ [1568,1760,2093,2349,2637,3136].forEach((f,i)=>tone(f,.25,'sine',.06,null,i*.05)); },
+  /* the victory dance tune: a bouncy two-bar melody over a little oom-pah (about 3 seconds) */
+  victory(){ const b=.2, mel=[[0,523],[1,659],[2,784],[3,659],[4,784],[5,880],[6,784],[8,1047],[9,988],[10,880],[11,784],[12,880],[13,988],[14,1047]];
+    mel.forEach(([s,f])=>{ tone(f,b*.9,'triangle',.15,null,s*b); tone(f*2,b*.5,'sine',.03,null,s*b); });
+    [[0,131],[2,196],[4,175],[6,196],[8,131],[10,196],[12,147],[14,131]].forEach(([s,f])=>tone(f,b*1.2,'sine',.22,null,s*b));
+    [1,3,5,7,9,11,13].forEach(s=>noise(.05,.08,7000,5000,s*b)); [1047,1319,1568].forEach(f=>tone(f,.9,'triangle',.06,null,14*b)); },
   goldWord(){ [1319,1568,1976,2637].forEach((f,i)=>tone(f,.3,'sine',.07,null,i*.06)); tone(988,.4,'triangle',.08,null,.25); },
 };
 

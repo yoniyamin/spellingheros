@@ -52,7 +52,8 @@ scene.onBeforeRenderObservable.add(()=>{
       n.rotation.y=PI+Math.sin(t*1.3+p.ph)*.5; n.rotation.z=Math.sin(t*2.1+p.ph)*.12;
       if(p.own.petWings) p.own.petWings.forEach(w=>{ w.rotation.z=w.side*Math.sin(t*14+p.ph)*.6; });
       p.own.spin.forEach(s=>{ s.rotation.y+=dt*.03; }); }); }
-  const sel=G.state==='select'||G.state==='venue'||G.state==='shop'||G.state==='locker'||G.state==='title';
+  const inRun=document.body.classList.contains('playing');
+  const sel=!inRun&&(G.state==='select'||G.state==='venue'||G.state==='shop'||G.state==='locker'||G.state==='title');
   // hero select: a bouncing marker over the chosen hero (in the game frame, see toScreen)
   const mk=$('heroMark'), showMk=G.state==='select'&&G.rigs[G.heroIdx];
   if(showMk&&(G.frame%20===0||mk._hero!==G.heroIdx)){ mk._hero=G.heroIdx;      // above the hero's real top: hats, wings and a pet make it taller
@@ -70,9 +71,9 @@ scene.onBeforeRenderObservable.add(()=>{
   G.shake*=Math.pow(.9,dtr/16.667); const st=G.t*1000/16.667, sh=G.shake*.5;
   const sx=(Math.sin(st*1.31)+Math.sin(st*2.17+1.7)*.6)*sh*.62, sy=(Math.sin(st*1.73+.5)+Math.sin(st*2.71+2.3)*.6)*sh*.62;
   // hero select: the camera tips down a little, so the heroes stand higher and the hero card + PLAY fit underneath them
-  G.lookOff=(G.lookOff||0)+(((G.state==='select'||G.state==='shop')?(ROT.h<=500?-.55:-1):0)-(G.lookOff||0))*lerpK(.08,dtr);
+  G.lookOff=(G.lookOff||0)+(((!inRun&&(G.state==='select'||G.state==='shop'))?(ROT.h<=500?-.55:-1):0)-(G.lookOff||0))*lerpK(.08,dtr);
   camera.position.set(G.camX+sx,camY+sy,-camDist); camT.set(G.camX+sx*.3,LOOKY+G.lookOff,0); camera.setTarget(camT);
-  if(G.state==='play'||G.state==='chest'||G.state==='busy'){ if(G.rig) G.camTarget=G.rig.root.position.x+5.5; }
+  if(G.state==='play'||G.state==='chest'||G.state==='busy'){ if(G.rig) G.camTarget=G.rig.root.position.x+5.5+(G.camShift||0); }
   SEGS.forEach(s=>{ if(s.position.x<G.camX-26) s.position.x+=SEGN*4; });
   dust.emitter.x=G.camX; petals.emitter.x=G.camX+2; floor.position.x=Math.round((G.camX+14)/4)*4; placeFollow(G.camX);
   sun.position.set(G.camX+4-sunDir.x*30,-sunDir.y*30,-1-sunDir.z*30);

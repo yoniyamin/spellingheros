@@ -250,13 +250,37 @@ function renderShop(){
   $('shopAct').textContent=owned?(eq?'Take off':'Wear it!'):`Buy 🪙 ${it.price}`;
   const sel=$('shopGrid').children[shopIdx]; if(sel) sel.scrollIntoView({block:'nearest'});
 }
-function shopAct(){
+/* wear (or take off) a wardrobe item on every hero */
+function equipItem(it,on){ save.equip[it.slot]=on?it.id:(save.equip[it.slot]===it.id?null:save.equip[it.slot]); persist(); G.rigs.forEach(applyCosmetics); setAuraColor(); }
+async function shopAct(){
   const it=SHOP[shopIdx];
   if(!save.owned[it.id]){
     if(save.coins<it.price){ SFX.wrong(); $('shopCoins').parentElement.classList.remove('shake'); void $('shopCoins').offsetWidth; $('shopCoins').parentElement.classList.add('shake'); return; }
-    save.coins-=it.price; save.owned[it.id]=true; save.equip[it.slot]=it.id; SFX.buy(); confettiDom();
-  } else { save.equip[it.slot]=(save.equip[it.slot]===it.id)?null:it.id; SFX.swap(); }
-  persist(); G.rigs.forEach(applyCosmetics); setAuraColor(); renderShop(); refreshStats();
+    save.coins-=it.price; save.owned[it.id]=true; persist(); SFX.buy(); confettiDom(); refreshStats(); renderShop();
+    // something new: ask, the same way as for a treasure prize
+    const wear=await askReveal({title:'🛍️ It is yours!',item:it,sub:SLOT_NAME[it.slot]});
+    if(wear) equipItem(it,true);
+    G.state='shop'; setScreens('shop'); renderShop(); return;
+  }
+  equipItem(it,save.equip[it.slot]!==it.id); SFX.swap(); renderShop(); refreshStats();
+}
+/* the wardrobe can be opened from the hero screen or, during a game, from the pause menu / the 👗 button (the game stays paused) */
+let shopFrom='select';
+function openShop(from){ shopFrom=from; G.state='shop'; shopIdx=0; setScreens('shop'); renderShop(); SFX.swap(); }
+function closeShop(){ if(shopFrom==='pause'){ G.state='pause'; setScreens('pause'); updateMenuLabels(); SFX.swap(); } else enterSelect(); }
+/* the one "you got something" window (treasure prize or a purchase). With an item: "Wear it!" (✕) or "Later" (○).
+   Resolves true = wear it (or "continue" when there is nothing to wear). */
+function askReveal({title,item,icon,name,sub}){
+  return new Promise(res=>{
+    $('revTitle').textContent=title;
+    $('revIcon').innerHTML=item?shopIcon(item):esc(icon||'🎁'); $('revName').textContent=item?item.name:(name||'');
+    const worn=item&&save.equip[item.slot]&&save.equip[item.slot]!==item.id?SHOP.find(s=>s.id===save.equip[item.slot]):null;
+    $('revSub').textContent=item?(sub?sub+' - ':'')+(worn?`Wear it instead of the ${worn.name}?`:'Do you want to wear it now?'):(sub||'');
+    $('revBtns').innerHTML=item?`<button class="btn lg go" data-act="A">✅ Wear it!</button><button class="btn" data-act="B">🎒 Later</button>`
+                                :`<button class="btn lg go" data-act="A">Continue ▶</button>`;
+    G.revealPrev=G.state; G.state='reveal'; G.revealRes=v=>{ G.revealRes=null; res(item?v:true); }; setScreens('reveal');
+    setTimeout(()=>say(item?item.name+'! Do you want to wear it?':(name||''),.85),300);
+  });
 }
 function confettiDom(){ const c=rectCenter($('shopAct')), r={left:c.x,top:c.y-20,width:0}; for(let i=0;i<14;i++){ const e=document.createElement('div'); e.className='cdot';
   e.textContent=rnd(['🎉','✨','⭐','💖','🪙']); e.style.left=(r.left+r.width/2)+'px'; e.style.top=r.top+'px';
@@ -366,6 +390,7 @@ $('wIn').addEventListener('input',()=>{ const w=cleanWord($('wIn').value); $('eI
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; e.preventDefault(); b.blur(); audio();
   const a=b.dataset.act;
+  if(a==='wardrobe'){ if(G.state==='play'||G.state==='busy'||G.state==='chest'){ pauseGame(true); openShop('pause'); } return; }   // mid-game: the game waits
   if(a==='fullscreen') toggleFullscreen(); else if(a==='music') toggleMusic(); else if(a==='timer') toggleTimer(); else if(a==='gfx') cycleGfx(); else if(a==='words'){ if(G.state==='select') openWords(); } else onInput(a);
 });
 $('shopGrid').addEventListener('click',e=>{ const it=e.target.closest('[data-i]'); if(!it) return; const i=+it.dataset.i;
@@ -381,7 +406,7 @@ function onInput(a){
     case 'select':
       if(a==='left'||a==='right'){ G.heroIdx=(G.heroIdx+(a==='right'?1:-1)+HEROES.length)%HEROES.length; SFX.swap(); layoutSelect(); }
       else if(a==='A') openVenue();
-      else if(a==='Y'){ G.state='shop'; shopIdx=0; setScreens('shop'); renderShop(); SFX.swap(); }
+      else if(a==='Y') openShop('select');
       else if(a==='X'){ G.state='locker'; setScreens('locker'); renderLocker(); SFX.swap(); }
       else if(a==='L1') openWords();
       break;
@@ -389,7 +414,7 @@ function onInput(a){
     case 'shop':
       if(a==='left') shopIdx=(shopIdx+SHOP.length-1)%SHOP.length; else if(a==='right') shopIdx=(shopIdx+1)%SHOP.length;
       else if(a==='up') shopIdx=(shopIdx+SHOP.length-SHOP_COLS)%SHOP.length; else if(a==='down') shopIdx=(shopIdx+SHOP_COLS)%SHOP.length;
-      else if(a==='A'){ shopAct(); break; } else if(a==='B'){ enterSelect(); break; } else break;
+      else if(a==='A'){ shopAct(); break; } else if(a==='B'||(a==='start'&&shopFrom==='pause')){ closeShop(); break; } else break;
       SFX.swap(); renderShop(); break;
     case 'locker': if(a==='B'||a==='A') enterSelect(); break;
     case 'words': if(a==='B'||a==='start'){ enterSelect(); } break;
@@ -402,9 +427,10 @@ function onInput(a){
       break;
     case 'busy': if(a==='start') pauseGame(true); break;     // animations (dashes, finishers, banners...) can be paused too
     case 'chest': if(a==='A') run(chestPress); else if(a==='start') pauseGame(true); break;
+    case 'reveal': if((a==='A'||a==='B')&&G.revealRes){ G.revealRes(a==='A'); SFX.swap(); } break;
     case 'summary': if(a==='A'&&G.sumDone){ const f=G.sumDone; G.sumDone=null; setScreens(null); G.state='busy'; f(); } break;
     case 'pause':
-      if(a==='A'||a==='start') pauseGame(false); else if(a==='B') resetToSelect();
+      if(a==='A'||a==='start') pauseGame(false); else if(a==='B') resetToSelect(); else if(a==='Y') openShop('pause');
       break;
   }
 }
@@ -461,6 +487,7 @@ function resetToSelect(){
   sweepScene();
   G.boss=null; G.chest=null; G.cur=null; G.rec=null; G.rig=null; G.lock=true; G.sumDone=null; G.wordDone=false; G.again={};
   G.combo=0; setCombo(); G.shake=0; camPunch=0; G.hover=-1; G.pool=[]; G.results=[]; G.lives=LIVES_PER_BOSS; G.blanks=[];
+  G.camShift=0; shopFrom='select';
   G.practice=false; G.practiceList=[]; G.power=0; G.items=[]; G.shield=false; G.mission=null; G.wmode=null; G.peek=false; $('bossbox').classList.remove('rage');
   hideRunUi(); $('hud').style.display='';
   G.rigs.forEach(r=>{ resetRigPose(r); r.root.rotation.y=PI; r.root.scaling.setAll(1); });
@@ -769,9 +796,44 @@ async function wordComplete(){
   if(mode==='gold') emojiBurst(rig.root.position.add(V3(0,3,0)),['🌟','🪙'],{count:10,size:.7,power:6});
   rig.cheer=true; await wait(perfect?1500:1700+w.w.length*380); rig.cheer=false; st.classList.remove('show'); await wait(250);
   const mega=G.bossHP===1; await finisher(rig,mega); G.bossHP--; renderHearts(true); await G.boss.hit(WORDS_PER_LEVEL-G.bossHP);
-  if(G.bossHP<=0){ missionEvent('boss'); $('bossbox').classList.remove('rage'); await G.boss.defeat(); await showSummary(); await chestScene(); return; }
+  if(G.bossHP<=0){ missionEvent('boss'); $('bossbox').classList.remove('rage'); await G.boss.defeat();
+    try{ await victoryDance(rig); }catch(e){ console.warn('victory dance skipped:',e); }        // the report must always come
+    await showSummary(); await chestScene(); return; }
   if(G.bossHP===1&&WORDS_PER_LEVEL>1){ $('bossbox').classList.add('rage'); callout('😡 LAST HEART - THE BOSS IS ANGRY!','#ff6b6b'); Music.stinger('rage'); }
   await dashTo(rig,rig.root.position.x+STEP,STEP*125); await nextWord();
+}
+
+/* ---------------- victory dance: the boss is beaten ----------------
+   The hero turns to the player and dances (arms up, sway, disco points, a jump spin) to a little tune, with confetti.
+   Poses are joint angles, like the attack moves (MOVES in rig.js); the .glb heroes copy them onto their bones. */
+const DANCE=[
+  [{armR:[-3,0,.45],armL:[-3,0,-.45],pos:[0,.12,0]},240],
+  [{armR:[-2.7,0,.95],armL:[-2.9,0,-.15],upper:[0,0,.28],body:[0,0,.12],legL:[0,0,-.3],pos:[0,.05,0]},250],
+  [{armR:[-2.9,0,.15],armL:[-2.7,0,-.95],upper:[0,0,-.28],body:[0,0,-.12],legR:[0,0,.3],pos:[0,.05,0]},250],
+  [{armR:[-2.7,0,.95],armL:[-2.9,0,-.15],upper:[0,0,.28],body:[0,0,.12],legL:[0,0,-.3],pos:[0,.05,0]},250],
+  [{armR:[-2.9,0,.15],armL:[-2.7,0,-.95],upper:[0,0,-.28],body:[0,0,-.12],legR:[0,0,.3],pos:[0,.05,0]},250],
+  [{armR:[-2.95,0,.2],armL:[.35,0,-.45],upper:[0,-.35,0],body:[0,.45,0],legR:[-.3,0,0]},240],          // disco point up...
+  [{armL:[-2.95,0,-.2],armR:[.35,0,.45],upper:[0,.35,0],body:[0,-.45,0],legL:[-.3,0,0]},240],          // ...and the other way
+  [{armR:[-2.95,0,.2],armL:[.35,0,-.45],upper:[0,-.35,0],body:[0,.45,0],legR:[-.3,0,0]},240],
+  [{legR:[.65,0,0],legL:[.65,0,0],upper:[.35,0,0],pos:[0,-.28,0],armR:[-.5,0,.55],armL:[-.5,0,-.55]},200],   // crouch...
+  [{body:[0,PI*2,0],pos:[0,1.25,0],armR:[-3,0,.65],armL:[-3,0,-.65],legR:[-.5,0,0],legL:[.35,0,0]},460,'jump'],   // ...jump spin!
+  [{pos:[0,0,0],armR:[-2.6,0,.85],armL:[-2.6,0,-.85],legR:[.2,0,.15],legL:[.2,0,-.15]},200,'land'],
+];
+async function victoryDance(rig){
+  if(!rig) return;
+  const r=rig.root, ry0=r.rotation.y, p=()=>r.position.add(V3(0,2.4,0));
+  rig.busy=true; rig.moving=false; rig.cheer=false; G.camShift=-3.5;                    // the camera centres on the hero
+  callout(rnd(['🎉 VICTORY DANCE!','🕺 DANCE PARTY!','🌟 YOU WIN!']),'#ffe066'); SFX.victory();
+  await tween(260,k=>{ r.rotation.y=ry0+(PI-ry0)*k; });                                    // turn to the player
+  confetti(p(),24);
+  for(let i=0;i<DANCE.length;i++){ const [pose,ms,tag]=DANCE[i];
+    if(i%2===0) emojiBurst(p().add(V3(0,.6,0)),[rnd(['🎵','🎶','⭐','✨','🎉'])],{count:2,size:.55,power:2.5,life:1,grav:-1});
+    await poseTo(rig,pose,ms,tag==='jump'?E.out:tag==='land'?E.in:E.inOut);
+    if(tag==='jump'){ confetti(p().add(V3(0,1,0)),20); burst(p().add(V3(0,1,0)),{count:30,power:6,size:.6}); }
+    if(tag==='land'){ SFX.thud(); G.shake=.35; camPunch=.4; ringFx(r.position.clone(),'#ffe066'); }
+  }
+  await wait(300); await poseTo(rig,{},280);
+  await tween(260,k=>{ r.rotation.y=PI+(ry0-PI)*k; }); rig.busy=false; G.camShift=0;
 }
 
 /* ---------------- spelling report after each boss ---------------- */
@@ -813,18 +875,16 @@ async function chestScene(){
   $('prompt').style.display='block'; G.chest.busy=false; G.state='chest';
 }
 async function chestPress(){
-  const C=G.chest; if(C.busy) return; C.busy=true;
-  if(!C.opened){
-    C.opened=true; $('prompt').style.display='none'; SFX.chest();
-    await tween(650,k=>{ C.ch.hinge.rotation.x=1.9*k; },E.out); C.ch.beam.setEnabled(true);
-    const top=C.ch.root.position.add(V3(0,1.6,0)); burst(top,{count:80,power:10,size:.8}); confetti(top,24); G.shake=.4;
-    const un=SHOP.filter(s=>!save.owned[s.id]); let icon,name,sub;
-    if(un.length&&Math.random()<.9){ const it=rnd(un); save.owned[it.id]=true; if(!save.equip[it.slot]) save.equip[it.slot]=it.id; G.rigs.forEach(applyCosmetics); setAuraColor();
-      icon=it.color&&!it.kind?'🧣':it.icon; name=it.name; sub=save.equip[it.slot]===it.id?'You are wearing it already!':'Find it in the wardrobe!'; }
-    else { icon='🪙'; name='60 coins!'; sub='Wow, so rich!'; addCoins(60); }
-    addCoins(20); persist(); $('revIcon').textContent=icon; $('revName').textContent=name; $('revSub').textContent=sub+'  (+20 🪙)';
-    setScreens('reveal'); setTimeout(()=>say(name,.8),300); C.busy=false; return;
-  }
+  const C=G.chest; if(!C||C.busy||C.opened) return; C.busy=true; C.opened=true;
+  $('prompt').style.display='none'; SFX.chest(); G.state='busy';
+  await tween(650,k=>{ C.ch.hinge.rotation.x=1.9*k; },E.out); C.ch.beam.setEnabled(true);
+  const top=C.ch.root.position.add(V3(0,1.6,0)); burst(top,{count:80,power:10,size:.8}); confetti(top,24); G.shake=.4;
+  const un=SHOP.filter(s=>!save.owned[s.id]); addCoins(20);
+  if(un.length&&Math.random()<.9){
+    const it=rnd(un); save.owned[it.id]=true; persist();
+    const wear=await askReveal({title:'🎁 Treasure!',item:it,sub:'+20 🪙'});        // the same question as after buying in the wardrobe
+    if(wear){ equipItem(it,true); SFX.buy(); toast(`${it.icon} You are wearing the ${it.name}!`); } else toast('🎒 It is waiting for you in the wardrobe');
+  } else { addCoins(60); persist(); await askReveal({title:'🎁 Treasure!',icon:'🪙',name:'60 coins!',sub:'Wow, so rich!  (+20 🪙)'}); }
   setScreens(null); G.state='busy'; C.ch.root.dispose(); G.boss.dispose(); G.boss=null; G.chest=null; G.level++; refreshStats();
   await dashTo(G.rig,G.rig.root.position.x+STEP,STEP*125); await startLevel();
 }
