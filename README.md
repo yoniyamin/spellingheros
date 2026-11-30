@@ -120,13 +120,17 @@ in depth so they stay behind the letter signs without going behind the scenery.
     and tap a picture. **✨ Auto** goes back to the automatic pick; or
   - type or paste any emoji into the picture box.
   - A chosen picture applies when adding a single word. When several words are added at once, each uses its automatic pick.
-- **Word groups:** the words are kept in groups. There are ready-made packs (Starter, igh, Animals, Colors, ai / oa, Sight words,
-  Numbers, Food) and your own groups (it starts with "My words"; **➕ New group** makes another one, for example one per week's
-  spelling list). **Tick ✅ any number of groups** and the game plays all their words together (a word that is in two groups is played once).
-  Click a group's name to see its words; your own groups can be renamed, deleted and have words added or removed. A pack cannot be
-  changed, but **📋 Copy to my groups** makes an editable copy.
+- **The Words card:** on the hero screen the **📝 My words** card sits beside PLAY and shows what will be played (a few pictures and
+  "14 words ready"); it turns red and pulses while no word is ticked. The "Where to?" step has a **📝 Change words** button too.
+- **One word list with checkboxes:** all your words are in one list and every word has a ✅ box. Only the ticked words are played, and
+  the line at the top always says how many ("Playing 14 of 31 words"). New words are added already ticked.
+  - The list is shown in **sections**: *My words* (typed in) and one per added pack. A section's box ticks or unticks all its words,
+    its arrow folds it, and ✖ removes a word (the starter words too). Sections with ticked words start open.
+  - The **filter chips** (All / Playing / Not playing / 🎯 Tricky) show matching words from every section.
+  - **📚 Browse word packs…** opens a window with a card for each ready-made pack (Starter, igh, Animals, Colors, ai / oa, Sight words,
+    Numbers, Food), with a search box. **➕ Add** puts the pack's words into the list. A word is only in the list once.
 - **Words per boss** sets how many words make a level (2 to 10). The default is 4; a value you chose earlier stays saved in the browser.
-- Click a word to hear it, ✖ to remove it. Everything is saved in the browser (`groups` and `active` in the save data).
+- Click a word to hear it, ✖ to remove it. Everything is saved in the browser (`list` in the save data: each word is `{w, e, on, from}`, where `from` is a pack id or `mine`; saves with the older word groups are merged into the list automatically).
 
 ### Tricky words (reinforcement)
 
@@ -143,9 +147,11 @@ Words the child gets wrong are practised until they stick:
 - **🎯 marks** show tricky words in the word lists and on the spelling report; the Words screen lists all of them (🧽 Reset forgets them).
   When a tricky word is spelled perfectly it shows "✨ Fixed it!".
 - **🎯 Tricky words** (the "how do you want to play?" choice in the Where to? step; greyed out when there are none): a practice
-  run with only the tricky words of all groups.
+  run with only the tricky words of your list.
 
-Scores of words that are in no group any more are forgotten.
+A tricky word that is not ticked is remembered but not played in a normal run; it shows dashed and dimmed on the Words screen, and the
+🎯 Tricky words practice run still plays it (the card says "N not ticked"). Removing a tricky word with ✖ asks first, because its
+practice score is forgotten with it. Scores of words that are not in the list any more are forgotten.
 
 ## Controls
 
@@ -235,7 +241,7 @@ matters**: `settings` → `audio` → `engine` → `tween` → `fx` → `corrido
   cylinder and torus detail (`LOD_S`, `LOD_C`, `LOD_T`). Nodes that must survive `sweepScene()` in `js/game.js` are registered with `keepNode`.
 - **Draw order:** the backdrop (floor, sky, scenery pieces, ambient sparkles) is in rendering group 0; everything else (hero, signs, bosses, effects) is in
   group 1 and is drawn on top. A new floor / sky / scenery mesh or ambient particle system must be wrapped in `backdrop(...)` (see `js/engine.js`), or it will be drawn over the characters.
-- **Default words and packs:** `DEFAULT_WORDS` and `WORD_PACKS` in `js/settings.js` (give a new pack a unique `id`: ticked groups are saved by it); automatic picture guesses are in `EMOJI_DICT`; picker pictures are in `EMOJI_CATS`.
+- **Default words and packs:** `DEFAULT_WORDS` and `WORD_PACKS` in `js/settings.js` (give a new pack a unique `id`: a pack is added to the player's list by its words); automatic picture guesses are in `EMOJI_DICT`; picker pictures are in `EMOJI_CATS`.
 - **Wrong-letter behaviour:** `CONFUSABLE` in `js/settings.js`.
 - **Challenge numbers:** `LIVES_PER_BOSS`, `LETTER_TIME`, `BLANK_SHARE`, `POWER_FILL`, `QUICK_TIME` and `TWIST` in `js/settings.js`; the missions are `MISSIONS` in `js/game.js`.
 - **Music:** `SONGS` in `js/audio.js`. A song is plain data (tempo, key, steps per bar, patterns, phrases, form, instruments, mix,

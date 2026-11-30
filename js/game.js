@@ -168,7 +168,7 @@ function layoutSelect(){
 }
 function enterSelect(){
   const home=placeForLevel(1); if(home&&PLACE.id!==home.id) setPlace(home.id);        // coming back from a run of other places: show the start place again
-  G.state='select'; document.body.classList.remove('playing'); setScreens('select'); layoutSelect(); G.camTarget=0; refreshStats(); updateMenuLabels();
+  G.state='select'; document.body.classList.remove('playing'); setScreens('select'); layoutSelect(); G.camTarget=0; refreshStats(); updateMenuLabels(); updateWordsCard();
 }
 
 /* ---------------- places (see places.js): chosen on the select screen, or a different one on every level ---------------- */
@@ -177,13 +177,13 @@ function enterSelect(){
    all ticked words or only the tricky ones, and the timer. Keys / pad: ◀ ▶ choose, ▲ ▼ switch between the two rows. */
 const PLACE_PIC=id=>`images/places/${id}.jpg`;
 let vRow=0, playMode='all', vKeys=false;            // vRow: 0 = places, 1 = how to play; vKeys: show the keyboard / pad focus (only after arrow keys were used)
-const VMODES=()=>{ const tr=trickyWords().length; return [
-  {id:'all',   icon:'⚔️', name:'All my words', sub:`${WORDS.length} word${WORDS.length===1?'':'s'} from your ticked groups`, off:!WORDS.length},
-  {id:'tricky',icon:'🎯', name:'Tricky words', sub:tr?`only the ${tr} word${tr===1?' that was':'s that were'} hard`:'none yet - well done!', off:!tr},
+const VMODES=()=>{ const trl=trickyWords(), tr=trl.length, off=trl.filter(o=>!WORDS.some(x=>x.w===o.w)).length; return [
+  {id:'all',   icon:'⚔️', name:'All my words', sub:`${WORDS.length} word${WORDS.length===1?'':'s'} that you ticked`, off:!WORDS.length},
+  {id:'tricky',icon:'🎯', name:'Tricky words', sub:tr?`only the ${tr} word${tr===1?' that was':'s that were'} hard`+(off?` (${off} not ticked)`:''):'none yet - well done!', off:!tr},
   {id:'timer', icon:timerOn?'⏱️':'😌', name:timerOn?'Timer on':'No timer', sub:timerOn?'20 seconds for each letter':'take your time', toggle:true},
 ]; };
 function openVenue(){
-  if(!WORDS.length&&!trickyWords().length){ toast('Tick a word group first! 📝'); openWords(); return; }
+  if(!WORDS.length&&!trickyWords().length){ toast('Tick some words first! 📝'); openWords(); return; }
   save.hero=G.heroIdx; persist();
   if(playMode==='tricky'&&!trickyWords().length) playMode='all';
   if(playMode==='all'&&!WORDS.length) playMode='tricky';
@@ -208,13 +208,13 @@ function choosePlace(id){
 function chooseMode(id){
   const m=VMODES().find(x=>x.id===id); if(!m) return;
   if(m.toggle){ toggleTimer(); renderVenue(); return; }
-  if(m.off){ SFX.wrong(); toast(id==='tricky'?'No tricky words yet - well done! 🌟':'Tick a word group first! 📝'); return; }
+  if(m.off){ SFX.wrong(); toast(id==='tricky'?'No tricky words yet - well done! 🌟':'Tick some words first! 📝'); return; }
   playMode=id; SFX.swap(); renderVenue();
 }
 function venueInput(a){
   if(a==='B'){ enterSelect(); SFX.swap(); return; }
   if(a==='A'){ if(playMode==='tricky'&&!trickyWords().length) playMode='all';
-    if(playMode==='all'&&!WORDS.length){ toast('Tick a word group first! 📝'); openWords(); return; }
+    if(playMode==='all'&&!WORDS.length){ toast('Tick some words first! 📝'); openWords('venue'); return; }
     run(()=>startRun(playMode==='tricky')); return; }
   if(a==='up'||a==='down'||a==='left'||a==='right') vKeys=true;
   if(a==='up'||a==='down'){ vRow=a==='down'?1:0; SFX.tick(); renderVenue(); return; }
@@ -286,14 +286,13 @@ function confettiDom(){ const c=rectCenter($('shopAct')), r={left:c.x,top:c.y-20
   e.textContent=rnd(['🎉','✨','⭐','💖','🪙']); e.style.left=(r.left+r.width/2)+'px'; e.style.top=r.top+'px';
   e.style.setProperty('--dx',(Math.random()*300-150)+'px'); e.style.setProperty('--dy',(-80-Math.random()*200)+'px'); document.body.appendChild(e); setTimeout(()=>e.remove(),1100); } }
 function renderLocker(){
-  const seen=new Set(), list=[]; WORDS.concat(...allGroups().map(g=>g.words.filter(o=>save.stickers[o.w]))).forEach(o=>{ if(!seen.has(o.w)){ seen.add(o.w); list.push(o); } });   // the words you play now, then any other word you have a sticker for
+  const seen=new Set(), list=[]; WORDS.concat(save.list.filter(o=>save.stickers[o.w])).forEach(o=>{ if(!seen.has(o.w)){ seen.add(o.w); list.push(o); } });   // the words you play now, then any other word you have a sticker for
   const got=list.filter(w=>save.stickers[w.w]).length; $('lockerCount').textContent=`(${got}/${list.length})`;
   $('lockerGrid').innerHTML=list.map(w=>{ const s=save.stickers[w.w];
     return s?`<div class="item"><div class="ic">${esc(w.e)}</div>${esc(w.w)}<br>${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>`:`<div class="item lock"><div class="ic">❓</div>???<br>☆☆☆</div>`; }).join('');
 }
 
 /* ---------------- word list editor (menu bar -> 📝 Words) ---------------- */
-function openWords(){ G.state='words'; setScreens('words'); gSel=null; renderWords(); togglePicker(false); SFX.swap(); }
 /* "More..." picture picker: a category grid that fills the picture box (Auto clears it again) */
 let pkCat=0;
 function renderPicker(){
@@ -305,83 +304,127 @@ function togglePicker(open){
   const p=$('picker'), show=open===undefined?!p.classList.contains('show'):open;
   p.classList.toggle('show',show); if(show) renderPicker();
 }
-/* the group shown below the group list (its words can be heard, and changed if it is one of your own groups) */
-let gSel=null;
-const selGroup=()=>groupById(gSel)||groupById(save.active[0])||allGroups()[0];
+/* the word list: every word has a ✅ box (save.list = [{w,e,on,from}]); only the ticked words are played (WORDS, see settings.js).
+   The list is shown in sections - "My words" (typed in) and one per ready-made pack that was added - which can be folded. */
 function saveWords(){
   save.perLevel=WORDS_PER_LEVEL; rebuildWords();
-  Object.keys(save.weak).forEach(k=>{ if(!inAnyGroup(k)) delete save.weak[k]; });     // forget practice scores of words that are in no group any more
-  Object.keys(save.hist).forEach(k=>{ if(!inAnyGroup(k)) delete save.hist[k]; });
-  persist(); G.pool=[];
+  Object.keys(save.weak).forEach(k=>{ if(!inList(k)) delete save.weak[k]; });     // forget practice scores of words that are not in the list any more
+  Object.keys(save.hist).forEach(k=>{ if(!inList(k)) delete save.hist[k]; });
+  persist(); G.pool=[]; updateWordsCard();
 }
-/* every tricky word (practice score 1+) of every group, trickiest first */
-const trickyWords=()=>{ const seen=new Set(), out=[]; allGroups().forEach(g=>g.words.forEach(o=>{ if(weakOf(o.w)>=1&&!seen.has(o.w)){ seen.add(o.w); out.push({w:o.w,e:o.e}); } })); return out.sort((a,b)=>weakOf(b.w)-weakOf(a.w)); };
+/* the card next to PLAY on the hero screen: what will be played */
+function updateWordsCard(){
+  const c=$('wordsCard'); if(!c) return; const k=WORDS.length;
+  c.classList.toggle('empty',!k);
+  $('wcPics').textContent=k?WORDS.slice(0,6).map(o=>o.e).join(' ')+(k>6?' …':''):'👆';
+  $('wcN').textContent=k?`${k} word${k===1?'':'s'} ready`:'Choose your words!';
+}
+/* every tricky word (practice score 1+) in the list, trickiest first */
+const trickyWords=()=>save.list.filter(o=>weakOf(o.w)>=1).map(o=>({w:o.w,e:o.e})).sort((a,b)=>weakOf(b.w)-weakOf(a.w));
+const SEC_MINE='mine';
+const packById=id=>WORD_PACKS.find(p=>p.id===id);
+/* the sections of the list: [{id,icon,name,items:[{o,i}]}] ("My words" first, always there; then the packs, only if they have words in the list) */
+function wordSections(){
+  const map={}; save.list.forEach((o,i)=>{ const id=packById(o.from)?o.from:SEC_MINE; (map[id]=map[id]||[]).push({o,i}); });
+  const out=[{id:SEC_MINE,icon:'✏️',name:'My words',items:map[SEC_MINE]||[]}];
+  WORD_PACKS.forEach(p=>{ if(map[p.id]) out.push({id:p.id,icon:p.icon,name:p.name,items:map[p.id]}); });
+  return out;
+}
+let wFilter='all', openSec=new Set(), wordsFrom='select';
+const FILTERS=[['all','All'],['on','Playing'],['off','Not playing'],['tricky','🎯 Tricky']];
+const wMatch=o=>wFilter==='all'||(wFilter==='on'&&o.on)||(wFilter==='off'&&!o.on)||(wFilter==='tricky'&&weakOf(o.w)>=1);
+/* from: where the screen was opened ('select' = hero screen, 'venue' = the Where to? step): Done goes back there */
+function openWords(from){
+  wordsFrom=from==='venue'?'venue':'select'; wFilter='all';
+  openSec=new Set(wordSections().filter(s=>s.items.some(x=>x.o.on)).map(s=>s.id));          // sections with ticked words start open, the others folded
+  G.state='words'; setScreens('words'); renderWords(); togglePicker(false); togglePacks(false); SFX.swap();
+}
+function closeWords(){ if(wordsFrom==='venue'&&(WORDS.length||trickyWords().length)) openVenue(); else enterSelect(); }
 function renderWords(){
-  const sg=selGroup(); gSel=sg&&sg.id;
-  const weakN=g=>g.words.filter(o=>weakOf(o.w)>=1).length;
-  $('gList').innerHTML=allGroups().map(g=>{ const on=isActive(g.id), k=weakN(g);
-    return `<div class="gchip${on?' on':''}${g.id===gSel?' sel':''}${g.pack?' pack':''}"><button class="tick" data-gtog="${esc(g.id)}" title="${on?'playing - click to leave it out':'click to play this group'}">${on?'✅':'⬜'}</button>`+
-      `<button class="gname" data-gsel="${esc(g.id)}">${esc(g.icon)} ${esc(g.name)} <small>${g.words.length}${k?` · 🎯${k}`:''}</small></button></div>`; }).join('')+
-    `<button class="btn sm" data-wact="newg" title="Make a new group of your own words (for example this week's spelling list)">➕ New group</button>`;
-  const n=save.active.length;
-  $('playing').innerHTML=WORDS.length?`▶ Playing <b>${WORDS.length}</b> word${WORDS.length===1?'':'s'} from <b>${n}</b> group${n===1?'':'s'}`:'<i>No words to play yet - tick a group, or add your own words</i>';
-  if(sg){
-    const on=isActive(sg.id);
-    $('gHead').innerHTML=`<b>${esc(sg.icon)} ${esc(sg.name)}</b> <span class="gl-sub">${sg.pack?'ready-made pack':'your own group'}</span>`+
-      `<button class="btn sm ${on?'':'go'}" data-gtog="${esc(sg.id)}">${on?'⬜ Leave it out':'✅ Play this group'}</button>`+
-      (sg.pack?`<button class="btn sm" data-wact="copyg" title="Make your own copy of this pack, so you can change its words">📋 Copy to my groups</button>`
-        :`<button class="btn sm" data-wact="reng">✏️ Rename</button><button class="btn sm warn" data-wact="delg">🗑 Delete group</button>`);
-    $('wAdd').style.display=sg.pack?'none':''; if(sg.pack) togglePicker(false);
-    $('wList').innerHTML=sg.words.length?sg.words.map((w,i)=>`<span class="wchip${weakOf(w.w)>=1?' weak':''}"><span class="say" data-say="${i}" title="hear it${weakOf(w.w)>=1?' - tricky word, it comes back more often':''}">${weakOf(w.w)>=1?'🎯 ':''}${esc(w.e)} ${esc(w.w)}</span>${sg.pack?'':`<button class="x" data-del="${i}" title="remove">✖</button>`}</span>`).join('')
-      :'<i>No words in this group yet - type some above!</i>';
-  }
+  const n=save.list.length, k=WORDS.length;
+  $('playing').innerHTML=!n?'<i>The list is empty - type some words above, or add a ready-made pack</i>'
+    :k?`▶ Playing <b>${k}</b> of <b>${n}</b> word${n===1?'':'s'} <span class="pics">${esc(WORDS.slice(0,10).map(o=>o.e).join(' '))}${k>10?' …':''}</span>`
+      :'<i>No words ticked yet - tick ✅ the words you want to play</i>';
+  const cnt={all:n,on:k,off:n-k,tricky:save.list.filter(o=>weakOf(o.w)>=1).length};
+  $('wFilter').innerHTML=FILTERS.map(([id,l])=>`<button class="fchip${wFilter===id?' on':''}" data-filter="${id}">${l} <small>${cnt[id]}</small></button>`).join('');
+  const secs=wordSections().map(s=>{
+    const tot=s.items.length, on=s.items.filter(x=>x.o.on).length, vis=s.items.filter(x=>wMatch(x.o));
+    if(wFilter!=='all'&&!vis.length) return '';                                      // a filter hides sections without a match
+    if(!tot&&s.id!==SEC_MINE) return '';
+    const open=wFilter!=='all'||openSec.has(s.id);
+    const state=!tot?'':on===tot?'✅':on?'➖':'⬜';
+    const head=`<div class="whead">`+(tot?`<button class="stick" data-secall="${esc(s.id)}" title="${on===tot?'leave all of these out':'play all of these'}">${state}</button>`:'<span class="stick"></span>')+
+      `<button class="sname" data-sectog="${esc(s.id)}" title="${open?'fold':'show the words'}"><span class="car">${open?'▾':'▸'}</span> ${esc(s.icon)} ${esc(s.name)} <small>${on}/${tot}</small>`+
+      (!open&&tot?`<span class="sp">${esc(s.items.slice(0,6).map(x=>x.o.e).join(' '))}${tot>6?' …':''}</span>`:'')+`</button></div>`;
+    const body=!open?'':`<div class="wsbody">`+(vis.length?vis.map(({o,i})=>`<span class="wchip${o.on?' on':' off'}${weakOf(o.w)>=1?' weak':''}"><button class="tick" data-tog="${i}" title="${o.on?'playing - click to leave it out':'click to play this word'}">${o.on?'✅':'⬜'}</button>`+
+        `<span class="say" data-say="${i}" title="hear it${weakOf(o.w)>=1?(o.on?' - tricky word, it comes back more often':' - tricky word, not ticked: only the Tricky words practice plays it'):''}">${weakOf(o.w)>=1?'🎯 ':''}${esc(o.e)} ${esc(o.w)}</span><button class="x" data-del="${i}" title="remove this word">✖</button></span>`).join('')
+      :'<i class="empty">Type a word above - it will appear here</i>')+`</div>`;
+    return `<div class="wsec${open?' open':''}">${head}${body}</div>`;
+  }).join('');
+  $('wList').innerHTML=secs||'<i class="empty">No words here</i>';
   const tr=trickyWords();
   $('tricky').innerHTML=tr.length?`<span class="lbl">🎯 Tricky words:</span> ${tr.slice(0,12).map(o=>`<span class="tw" data-sayw="${esc(o.w)}">${esc(o.e)} ${esc(o.w)}</span>`).join(' ')}${tr.length>12?' …':''} <button class="btn sm" data-wact="untricky" title="Forget which words were tricky">🧽 Reset</button>`:'';
   $('perN').textContent=WORDS_PER_LEVEL;
 }
 const cleanWord=s=>s.toLowerCase().replace(/[^a-z]/g,'').slice(0,14);
 function addWords(){
-  const sg=selGroup(); if(!sg||sg.pack) return;
   const parts=$('wIn').value.split(/[\s,;]+/).map(cleanWord).filter(Boolean), myE=$('eIn').value.trim().slice(0,8);
-  let added=0;
-  parts.forEach(w=>{ if(sg.words.some(o=>o.w===w)) return; sg.words.push({w,e:(parts.length===1&&myE)||EMOJI_DICT[w]||'✏️'}); added++; });
-  if(!added){ SFX.wrong(); toast(parts.length?'Those words are already in this group':'Type a word first ✏️'); return; }
-  if(!isActive(sg.id)) save.active.push(sg.id);           // adding words to a group means you want to play it
-  $('wIn').value=''; $('eIn').value=''; $('eIn').placeholder='🙂'; togglePicker(false); saveWords(); renderWords(); SFX.pop(); toast(`Added ${added} word${added>1?'s':''}! ✅`);
+  let added=0, again=0; const fresh=[];
+  parts.forEach(w=>{ const has=save.list.find(o=>o.w===w)||fresh.find(o=>o.w===w);
+    if(has){ if(!has.on){ has.on=true; again++; } return; }                       // already there: just tick it
+    fresh.push({w,e:(parts.length===1&&myE)||EMOJI_DICT[w]||'✏️',on:true,from:SEC_MINE}); added++; });
+  if(!added&&!again){ SFX.wrong(); toast(parts.length?'Those words are already in your list':'Type a word first ✏️'); return; }
+  save.list.unshift(...fresh);                                                      // the newest words come first in "My words"
+  if(added) openSec.add(SEC_MINE); wFilter='all';
+  $('wIn').value=''; $('eIn').value=''; $('eIn').placeholder='🙂'; togglePicker(false); saveWords(); renderWords(); SFX.pop();
+  toast(added?`Added ${added} word${added>1?'s':''}! ✅`:'Ticked it again ✅');
   if(parts.length===1) sayWord(parts[0]);
+  $('wList').scrollTop=0;                                                           // "My words" is the first section
 }
-let gNum=0; const newGroupId=()=>{ let id; do{ id='g'+(Date.now()%1e7)+(gNum++); }while(groupById(id)); return id; };
-function makeGroup(name,words){
-  const icons=['📒','📗','📘','📙','📕','📓'], g={id:newGroupId(),name:(name||'').trim().slice(0,24)||'Group '+(save.groups.length+1),icon:icons[save.groups.length%icons.length],words:words||[]};
-  save.groups.push(g); save.active.push(g.id); gSel=g.id; saveWords(); renderWords(); SFX.buy(); return g;
+/* the "Browse word packs" window: a card per pack (a search box helps once there are many) */
+function renderPacks(){
+  const q=($('pSearch').value||'').trim().toLowerCase();
+  const list=WORD_PACKS.filter(p=>!q||p.name.toLowerCase().includes(q)||p.words.some(o=>o.w.includes(q)));
+  $('pGrid').innerHTML=list.length?list.map(p=>{ const missing=p.words.filter(o=>!inList(o.w)).length, have=!missing;
+    return `<div class="pcard${have?' have':''}"><div class="ppics">${p.words.slice(0,6).map(o=>esc(o.e)).join(' ')}</div><b>${esc(p.icon)} ${esc(p.name)}</b>`+
+      `<small>${p.words.length} words${!have&&missing<p.words.length?` · ${missing} not in your list yet`:''}</small>`+
+      `<button class="btn sm${have?'':' go'}" data-pack="${esc(p.id)}"${have?' disabled':''}>${have?'✓ In your list':'➕ Add'+(missing<p.words.length?` ${missing} more`:'')}</button></div>`; }).join('')
+    :'<i class="empty">No pack found</i>';
 }
-function toggleGroup(id){
-  if(isActive(id)) save.active=save.active.filter(x=>x!==id); else save.active.push(id);
-  saveWords(); renderWords(); SFX.swap();
+function togglePacks(open){
+  const el=$('packs'), show=open===undefined?!el.classList.contains('show'):open;
+  el.classList.toggle('show',show); if(show){ $('pSearch').value=''; renderPacks(); }
+}
+function addPack(id){
+  const p=packById(id); if(!p) return;
+  let added=0; p.words.forEach(o=>{ const has=save.list.find(x=>x.w===o.w); if(has){ has.on=true; } else { save.list.push({w:o.w,e:o.e,on:true,from:p.id}); added++; } });
+  openSec.add(p.id); saveWords(); renderWords(); renderPacks(); SFX.buy(); toast(added?`Added ${added} word${added>1?'s':''} from ${p.name} ✅`:`${p.name}: all ticked ✅`);
 }
 function wordsClick(e){
-  const t=e.target.closest('[data-del],[data-say],[data-sayw],[data-gtog],[data-gsel],[data-wact],[data-emo],[data-cat]'); if(!t) return;
-  const sg=selGroup();
-  if(t.dataset.del!==undefined){ if(sg&&!sg.pack){ sg.words.splice(+t.dataset.del,1); saveWords(); renderWords(); SFX.tick(); } }
-  else if(t.dataset.say!==undefined){ const w=sg&&sg.words[+t.dataset.say]; if(w) sayWord(w.w); }
+  const t=e.target.closest('[data-tog],[data-del],[data-say],[data-sayw],[data-pack],[data-secall],[data-sectog],[data-filter],[data-wact],[data-emo],[data-cat]'); if(!t) return;
+  if(t.dataset.tog!==undefined){ const o=save.list[+t.dataset.tog]; if(o){ o.on=!o.on; saveWords(); renderWords(); SFX.tick(); } }
+  else if(t.dataset.del!==undefined){ const o=save.list[+t.dataset.del]; if(!o) return;
+    if(weakOf(o.w)>=1&&!confirm(`"${o.w}" is a tricky word.\nRemove it and forget its practice score?`)) return;
+    save.list.splice(+t.dataset.del,1); saveWords(); renderWords(); SFX.tick(); }
+  else if(t.dataset.say!==undefined){ const o=save.list[+t.dataset.say]; if(o) sayWord(o.w); }
   else if(t.dataset.sayw!==undefined) sayWord(t.dataset.sayw);
-  else if(t.dataset.gtog!==undefined) toggleGroup(t.dataset.gtog);
-  else if(t.dataset.gsel!==undefined){ gSel=t.dataset.gsel; renderWords(); SFX.tick(); }
+  else if(t.dataset.pack!==undefined) addPack(t.dataset.pack);
+  else if(t.dataset.secall!==undefined){ const items=wordSections().find(s=>s.id===t.dataset.secall); if(items){ const all=items.items.every(x=>x.o.on); items.items.forEach(x=>{ x.o.on=!all; }); saveWords(); renderWords(); SFX.swap(); } }
+  else if(t.dataset.sectog!==undefined){ const id=t.dataset.sectog; if(openSec.has(id)) openSec.delete(id); else openSec.add(id); renderWords(); SFX.tick(); }
+  else if(t.dataset.filter!==undefined){ wFilter=t.dataset.filter; renderWords(); SFX.tick(); }
   else if(t.dataset.emo!==undefined){ $('eIn').value=t.dataset.emo; togglePicker(false); SFX.pop(); }
   else if(t.dataset.cat!==undefined){ pkCat=+t.dataset.cat; renderPicker(); SFX.tick(); }
   else { const a=t.dataset.wact;
     if(a==='add') addWords();
     else if(a==='more'){ togglePicker(); SFX.swap(); }
     else if(a==='auto'){ $('eIn').value=''; togglePicker(false); SFX.swap(); toast('Auto picture ✨'); }
+    else if(a==='packs'){ togglePacks(true); SFX.swap(); }
+    else if(a==='packsclose'){ togglePacks(false); SFX.swap(); }
     else if(a==='per-'||a==='per+'){ WORDS_PER_LEVEL=Math.max(2,Math.min(10,WORDS_PER_LEVEL+(a==='per+'?1:-1))); saveWords(); renderWords(); SFX.swap(); }
-    else if(a==='newg'){ const nm=prompt('Name of the new group (for example "Week 3"):','Group '+(save.groups.length+1)); if(nm!==null){ makeGroup(nm); toast('New group - type its words above ✏️'); setTimeout(()=>$('wIn').focus(),50); } }
-    else if(a==='copyg'&&sg){ makeGroup(sg.name+' (mine)',sg.words.map(o=>({...o}))); toast('Copied - now you can change its words'); }
-    else if(a==='reng'&&sg&&!sg.pack){ const nm=prompt('New name for this group:',sg.name); if(nm&&nm.trim()){ sg.name=nm.trim().slice(0,24); saveWords(); renderWords(); } }
-    else if(a==='delg'&&sg&&!sg.pack){ if(confirm(`Delete the group "${sg.name}" and its ${sg.words.length} word${sg.words.length===1?'':'s'}?`)){
-        save.groups=save.groups.filter(g=>g!==sg); save.active=save.active.filter(id=>id!==sg.id); gSel=null; saveWords(); renderWords(); SFX.tick(); } }
     else if(a==='untricky'){ if(confirm('Forget which words were tricky? (they will come back as often as the others)')){ save.weak={}; save.hist={}; saveWords(); renderWords(); } } }
   t.blur();
 }
+$('pSearch').addEventListener('input',renderPacks);
 $('words').addEventListener('click',wordsClick);
 $('wIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addWords(); } });
 $('wIn').addEventListener('input',()=>{ const w=cleanWord($('wIn').value); $('eIn').placeholder=EMOJI_DICT[w]||'🙂'; });
@@ -391,7 +434,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; e.preventDefault(); b.blur(); audio();
   const a=b.dataset.act;
   if(a==='wardrobe'){ if(G.state==='play'||G.state==='busy'||G.state==='chest'){ pauseGame(true); openShop('pause'); } return; }   // mid-game: the game waits
-  if(a==='fullscreen') toggleFullscreen(); else if(a==='music') toggleMusic(); else if(a==='timer') toggleTimer(); else if(a==='gfx') cycleGfx(); else if(a==='words'){ if(G.state==='select') openWords(); } else onInput(a);
+  if(a==='fullscreen') toggleFullscreen(); else if(a==='music') toggleMusic(); else if(a==='timer') toggleTimer(); else if(a==='gfx') cycleGfx(); else if(a==='words'){ if(G.state==='select'||G.state==='venue') openWords(G.state); } else onInput(a);
 });
 $('shopGrid').addEventListener('click',e=>{ const it=e.target.closest('[data-i]'); if(!it) return; const i=+it.dataset.i;
   if(i===shopIdx) shopAct(); else { shopIdx=i; SFX.swap(); renderShop(); } });
@@ -417,7 +460,7 @@ function onInput(a){
       else if(a==='A'){ shopAct(); break; } else if(a==='B'||(a==='start'&&shopFrom==='pause')){ closeShop(); break; } else break;
       SFX.swap(); renderShop(); break;
     case 'locker': if(a==='B'||a==='A') enterSelect(); break;
-    case 'words': if(a==='B'||a==='start'){ enterSelect(); } break;
+    case 'words': if(a==='B'||a==='start'){ if($('packs').classList.contains('show')) togglePacks(false); else closeWords(); } break;
     case 'play':
       if(a==='A'||a==='B'||a==='X'||a==='Y') run(()=>pick({A:0,B:1,X:2,Y:3}[a]));
       else if(a==='R1'){ if(G.cur) sayWord(G.cur.w); }
@@ -541,7 +584,7 @@ async function startLevel(){
 /* ---- which word comes next: words the child struggles with come back more often ----
    save.weak[word] is a "needs practice" score (0-5): it goes up when the word had mistakes and down when it was spelled perfectly. */
 const weakOf=w=>save.weak[w]||0;
-/* the words this run plays: the ticked groups, or only the tricky words (🎯 practice run) */
+/* the words this run plays: the ticked words, or only the tricky words (🎯 practice run) */
 const playList=()=>G.practice&&G.practiceList.length?G.practiceList:WORDS;
 function buildPool(last){
   const items=[]; playList().forEach(o=>{ const k=weakOf(o.w), copies=1+(k>=3?2:k>=1?1:0); for(let i=0;i<copies;i++) items.push(o); });   // weak words get 1-2 extra turns per round

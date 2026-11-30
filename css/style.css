@@ -225,28 +225,56 @@
   .wl-add input{font-family:inherit;font-weight:700;font-size:clamp(16px,calc(2*var(--vw)),24px);border:4px solid var(--deep);border-radius:14px;padding:6px 12px;color:var(--ink);
                 -webkit-user-select:text;user-select:text}
   #wIn{flex:1;min-width:240px} #eIn{width:4.2em;text-align:center}
-  .wl-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:calc(34*var(--vh));overflow-y:auto;padding:8px;background:#fff;border:3px dashed var(--lav);border-radius:16px;margin-bottom:10px}
+  .wpanel{display:flex;flex-direction:column;width:min(920px,calc(94*var(--vw)))}
+  .wpanel>*{flex-shrink:0}
+  .wl-list{flex:1 1 auto;min-height:110px;max-height:calc(44*var(--vh));overflow-y:auto;text-align:left;padding:6px 8px;background:#fff;border:3px dashed var(--lav);border-radius:16px;margin-bottom:10px}
+  .wpanel>.wl-list{flex-shrink:1}
+  .packbtn{background:linear-gradient(#fff9d6,#ffe066);border-color:#e0a800;box-shadow:0 5px 0 rgba(160,110,0,.35);font-size:clamp(15px,calc(2*var(--vw)),22px);padding:4px 20px;border-width:4px;border-radius:18px}
+  .packbtn:active{box-shadow:0 2px 0 rgba(160,110,0,.35)}
+  html.compact .packbtn{font-size:13px;padding:1px 12px}
+  .wl-foot{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:center;margin:2px 0 6px}
+  .wl-foot .wl-row{margin:0}
+  .wl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 8px}
+  .wl-filter{display:flex;flex-wrap:wrap;gap:6px}
+  .fchip{cursor:pointer;font:inherit;font-weight:700;font-size:clamp(12px,calc(1.5*var(--vw)),18px);background:var(--card);border:3px solid var(--lav);border-radius:999px;padding:2px 12px}
+  .fchip small{font-size:.75em;opacity:.7}
+  .fchip.on{border-color:var(--deep);background:#fff;box-shadow:0 3px 0 rgba(60,64,140,.3)}
+  .wsec+.wsec{border-top:2px dashed var(--lav);margin-top:4px;padding-top:4px}
+  .whead{display:flex;align-items:center;gap:2px;font-size:clamp(14px,calc(1.8*var(--vw)),22px)}
+  .whead button{cursor:pointer;border:none;background:none;font:inherit;color:var(--ink)}
+  .whead .stick{width:2em;padding:2px 0;font-size:1.05em;flex:none}
+  .whead .sname{flex:1;text-align:left;padding:3px 6px;border-radius:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .whead .sname:hover{background:var(--card);color:var(--accent)}
+  .whead .car{display:inline-block;width:1em;color:var(--deep)}
+  .whead small{font-size:.75em;opacity:.7}
+  .whead .sp{margin-left:auto;font-weight:400;opacity:.85;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+  .wsbody{display:flex;flex-wrap:wrap;gap:8px;padding:4px 4px 8px 2em}
+  .wsbody .empty,.wl-list>.empty{font-size:clamp(12px,calc(1.5*var(--vw)),18px);opacity:.7;font-weight:400}
+  .wl-playing .pics{margin-left:8px;color:var(--ink);letter-spacing:2px}
+  .wl-add+.picker+.wl-bar,.wl-add+.wl-bar{margin-top:2px}
+  /* the "Browse word packs" window */
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(60,64,140,.45);z-index:2;padding:0 var(--sr) 0 var(--sl)}
+  .overlay.show{display:flex}
+  .pkpanel{display:flex;flex-direction:column;width:min(860px,calc(94*var(--vw)))}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;overflow-y:auto;max-height:calc(52*var(--vh));padding:4px;margin-bottom:6px}
+  .pcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:#fff;border:4px solid var(--lav);border-radius:18px;font-size:clamp(13px,calc(1.5*var(--vw)),19px);box-shadow:0 4px 0 rgba(60,64,140,.2)}
+  .pcard .ppics{font-size:1.3em;letter-spacing:2px;white-space:nowrap;overflow:hidden;max-width:100%}
+  .pcard small{font-weight:400;font-size:.75em;opacity:.8;min-height:1.2em}
+  .pcard.have{background:#e9fff3;border-color:#2fcf8a}
+  .pcard .btn:disabled{opacity:.7;cursor:default;transform:none;box-shadow:0 3px 0 rgba(60,64,140,.3)}
   .wchip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:3px solid var(--lav);border-radius:999px;padding:3px 4px 3px 12px;font-size:clamp(14px,calc(1.8*var(--vw)),22px)}
   .wchip .say{cursor:pointer} .wchip .say:hover{color:var(--accent)}
   .wchip .x{cursor:pointer;border:none;background:#ffe3e6;color:#e0242f;border-radius:50%;width:1.6em;height:1.6em;font-size:.75em}
   .wl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0;font-size:clamp(13px,calc(1.6*var(--vw)),20px)}
   .wl-row .lbl{margin-right:4px} #perN{min-width:1.6em;display:inline-block}
-  /* word groups: tick any number of them to play */
+  /* the word list: tick the words to play, add a ready-made pack */
   .wl-hint{font-size:clamp(12px,calc(1.5*var(--vw)),18px);font-weight:400;margin:-4px 0 8px}
   .gl-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:6px}
-  .gchip{display:inline-flex;align-items:stretch;background:#fff;border:3px solid var(--lav);border-radius:14px;overflow:hidden;font-size:clamp(13px,calc(1.6*var(--vw)),19px)}
-  .gchip.on{border-color:#2fcf8a;background:#e9fff3}
-  .gchip.sel{box-shadow:0 0 0 3px rgba(224,36,47,.35);border-color:var(--accent)}
-  .gchip.pack .gname{font-weight:700}
-  .gchip button{cursor:pointer;border:none;background:none;font:inherit;color:var(--ink)}
-  .gchip .tick{padding:3px 4px 3px 8px;font-size:1.05em}
-  .gchip .gname{padding:3px 10px 3px 4px}
-  .gchip .gname:hover{color:var(--accent)}
-  .gchip small{font-size:.75em;opacity:.7}
+  .wchip.on{border-color:#2fcf8a;background:#e9fff3}
+  .wchip.off{opacity:.6;background:#fff}
+  .wchip.off.weak{opacity:.75;background:#fff;border:3px dashed #ffb300}   /* tricky but not ticked: remembered, only the practice run plays it */
+  .wchip .tick{cursor:pointer;border:none;background:none;font:inherit;padding:0 2px 0 0}
   .wl-playing{font-size:clamp(13px,calc(1.7*var(--vw)),21px);margin:2px 0 8px;color:#1f9a66}
-  .gl-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:4px 0 6px;font-size:clamp(15px,calc(2*var(--vw)),24px);
-           border-top:3px dashed var(--lav);padding-top:8px}
-  .gl-sub{font-size:.65em;font-weight:400;opacity:.75}
   .wchip.weak{border-color:#ffb300;background:#fff8e1}
   .tricky{background:#fff8e1;border:3px solid #ffd23f;border-radius:14px;padding:4px 10px}
   .tricky:empty{display:none}
@@ -309,7 +337,7 @@
   .slot{width:max(18px,min(clamp(34px,calc(5*var(--vw)),64px),calc((calc(100*var(--vw)) - 430px) / var(--n,5))));font-size:max(18px,min(clamp(32px,calc(5*var(--vw)),64px),calc((calc(100*var(--vw)) - 430px) / var(--n,5))))}
   /* touch screens: no hover effects (they stick after a tap), and no keyboard / controller help */
   @media (hover:none){
-    .btn:hover,.mb:hover,.pk-e:hover{transform:none} .arrow:hover{background:#fff} .mb:hover{border-color:var(--lav)}
+    .btn:hover,.mb:hover,.pk-e:hover,.wordscard:hover{transform:none} .arrow:hover{background:#fff} .mb:hover{border-color:var(--lav)}
     #select .keys.chip,#shop .keys,#pause .keys{display:none}
   }
 
@@ -369,9 +397,16 @@
     html.compact .item{min-width:0;padding:4px;font-size:11px;border-width:3px}
     html.compact .item .ic{font-size:24px}
     html.compact .panel .grid{max-height:calc(52*var(--vh))}
-    html.compact .wl-list{max-height:calc(30*var(--vh))}
+    html.compact .wpanel{overflow:hidden;padding:6px 14px} html.compact .wpanel h2,html.compact .wpanel .keys{display:none}
+    html.compact .wl-list{max-height:none;min-height:60px;margin-bottom:4px} html.compact .wpanel .wl-playing{margin:0 0 4px}
+    html.compact .wpanel .wl-add{margin:0 0 4px} html.compact .wl-bar{margin-bottom:4px} html.compact .wpanel .tricky{margin:2px 0;padding:1px 8px;font-size:12px}
+    html.compact .wl-foot{margin:0;gap:4px 18px} html.compact .wpanel .btn.lg{padding:2px 20px;font-size:17px}
+    html.compact .wordscard{padding:2px 12px;border-width:3px;border-radius:16px;font-size:13px}
+    html.compact .wordscard .wc-t i{display:none}
+    html.compact .fchip{font-size:11px;padding:0 8px;border-width:2px} html.compact .whead{font-size:13px}
+    html.compact .wsbody{padding-left:1.4em;gap:5px} html.compact .pgrid{max-height:calc(46*var(--vh))}
     html.compact .wl-add input{font-size:16px;padding:3px 8px;border-width:3px}
-    html.compact .gchip{font-size:12px}
+    html.compact .wchip{font-size:13px}
     html.compact .wl-hint,html.compact .wl-playing{font-size:12px}
     html.compact #sumList{max-height:calc(48*var(--vh))}
     html.compact .srow{padding:2px 10px;gap:10px}
@@ -396,7 +431,17 @@
   #heroMark{display:none;position:fixed;left:0;top:0;z-index:21;pointer-events:none;font-size:clamp(26px,calc(3.4*var(--vw)),44px);color:#ffd23f;
             -webkit-text-stroke:3px var(--deep);paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(60,64,140,.35));will-change:transform}
   .selrow{display:flex;flex-direction:column;gap:10px;align-items:center}   /* the hero card, PLAY under it (the camera tips down on this screen so the heroes stay above) */
-  #select .playrow{margin:0}
+  #select .playrow{margin:0;flex-wrap:nowrap;align-items:stretch}
+  /* the Words card beside PLAY: what will be played, and the way to change it */
+  .wordscard{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 18px;
+             background:linear-gradient(#fff9d6,#ffe066);border:4px solid #e0a800;border-radius:22px;box-shadow:0 5px 0 rgba(160,110,0,.35);
+             font-size:clamp(14px,calc(1.8*var(--vw)),22px);line-height:1.15;transition:transform .1s,box-shadow .1s}
+  .wordscard:hover{transform:translateY(-2px) scale(1.04)}
+  .wordscard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(160,110,0,.35)}
+  .wordscard .wc-t i{font-style:normal;font-weight:400;font-size:.7em;opacity:.75;margin-left:4px}
+  .wordscard .wc-pics{font-size:1.15em;letter-spacing:2px;white-space:nowrap}
+  .wordscard .wc-n{font-size:.8em;font-weight:400}
+  .wordscard.empty{background:linear-gradient(#ffe3e6,#ffb3bb);border-color:var(--accent);animation:pulse 1.2s infinite}
 
   /* ---------- step 2: where and how ---------- */
   .vpanel{padding-bottom:10px}

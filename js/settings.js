@@ -15,7 +15,7 @@ const DEFAULT_WORDS = [
   {w:'say',   e:'💬'},
   {w:'may',   e:'🙋'},
 ];
-const WORDS = [];             // the live list: the words of all ticked word groups (see rebuildWords below; chosen on the Words screen)
+const WORDS = [];             // the live list: the ticked words of the player's list (see rebuildWords below; chosen on the Words screen)
 let WORDS_PER_LEVEL = 4;       // words to beat one boss = the boss's hearts (changeable on the Words screen)
 const LIVES_PER_BOSS = 3;      // your lives in each boss round: a wrong letter or a timeout costs one
 const LETTER_TIME = 20;        // seconds to choose each letter (can be switched off: menu bar -> Timer)
@@ -106,32 +106,32 @@ save.equip = Object.assign({hat:null,neck:null,back:null,trail:null,pet:null,pow
 if(save.perLevel>=2 && save.perLevel<=10) WORDS_PER_LEVEL = save.perLevel;
 const persist = () => { try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} };
 
-/* ---------------- word groups ----------------
-   A group is a named list of words. There are the ready-made packs (WORD_PACKS, id 'pack:<id>', read-only) and the
-   player's own groups (save.groups, editable). Any number of groups can be ticked at once (save.active); the words of all
-   ticked groups together (each word once) are the live list WORDS that the game plays. */
-const cleanGroupWords = a => Array.isArray(a) ? a.filter(o=>o&&o.w).map(o=>({w:String(o.w),e:o.e||'✏️'})) : [];
-if(!Array.isArray(save.groups) || !save.groups.length){
-  const old = cleanGroupWords(save.words);            // saves from before groups: the single word list becomes "My words"
-  save.groups = [{id:'g1', name:'My words', icon:'📒', words:old}];
-  save.active = old.length ? ['g1'] : ['pack:starter'];
-  delete save.words;
+/* ---------------- the word list ----------------
+   save.list is the player's one list of words: [{w:'bee', e:'🐝', on:true, from:'starter'}]. Every word has a ✅ box (on); only the ticked
+   words are the live list WORDS that the game plays. The ready-made packs (WORD_PACKS) can be added to the list.
+   (saves from before this: the old word groups are merged into the list - a word is ticked if it was in a ticked group) */
+if(!Array.isArray(save.list)){
+  const act = Array.isArray(save.active) ? save.active : [], raw = [];
+  if(Array.isArray(save.groups)) save.groups.forEach(g=>{ if(g&&Array.isArray(g.words)) g.words.forEach(o=>raw.push({w:o&&o.w, e:o&&o.e, on:act.includes(g.id), from:'mine'})); });
+  act.forEach(id=>{ const p = WORD_PACKS.find(x=>'pack:'+x.id===id); if(p) p.words.forEach(o=>raw.push({w:o.w, e:o.e, on:true, from:p.id})); });
+  if(Array.isArray(save.words)) save.words.forEach(o=>raw.push({w:o&&o.w, e:o&&o.e, on:true, from:'mine'}));   // even older saves: a single word list
+  const list = [];
+  raw.forEach(o=>{ if(!o.w) return; const w = String(o.w), hit = list.find(x=>x.w===w); if(hit) hit.on = hit.on||o.on; else list.push({w, e:o.e||'✏️', on:o.on, from:o.from}); });
+  save.list = list.length ? list : DEFAULT_WORDS.map(o=>({w:o.w, e:o.e, on:true, from:'starter'}));
+  delete save.groups; delete save.active; delete save.words;
 }
-save.groups = save.groups.filter(g=>g&&g.id).map(g=>({id:String(g.id), name:String(g.name||'My words').slice(0,24), icon:g.icon||'📒', words:cleanGroupWords(g.words)}));
-if(!Array.isArray(save.active)) save.active = ['pack:starter'];
-const packGroup = p => ({id:'pack:'+p.id, name:p.name, icon:p.icon, words:p.words, pack:true});
-const allGroups = () => save.groups.concat(WORD_PACKS.map(packGroup));
-const groupById = id => allGroups().find(g=>g.id===id);
-save.active = save.active.filter(id=>groupById(id));
-const isActive = id => save.active.includes(id);
-/* rebuild the live list from the ticked groups (a word that is in two groups is played once) */
+/* from: where a word came from - a pack id, or 'mine' (typed in). The Words screen shows the list in sections by it. */
+{ const seen = new Set();
+  const origin = o => WORD_PACKS.some(p=>p.id===o.from) ? o.from : (o.from==='mine' ? 'mine' : ((WORD_PACKS.find(p=>p.words.some(x=>x.w===o.w))||{}).id || 'mine'));
+  save.list = save.list.filter(o=>o&&o.w&&!seen.has(String(o.w))&&seen.add(String(o.w))).map(o=>({w:String(o.w), e:o.e||'✏️', on:o.on!==false, from:origin(o)})); }
+/* rebuild the live list from the ticked words */
 function rebuildWords(){
-  WORDS.length = 0; const seen = new Set();
-  save.active.forEach(id=>{ const g=groupById(id); if(g) g.words.forEach(o=>{ if(!seen.has(o.w)){ seen.add(o.w); WORDS.push({w:o.w,e:o.e}); } }); });
+  WORDS.length = 0;
+  save.list.forEach(o=>{ if(o.on) WORDS.push({w:o.w, e:o.e}); });
 }
 rebuildWords();
-/* is a word in any group at all? (practice scores of words that are in no group any more are forgotten) */
-const inAnyGroup = w => allGroups().some(g=>g.words.some(o=>o.w===w));
+/* is a word in the list at all? (practice scores of words that are not in the list any more are forgotten) */
+const inList = w => save.list.some(o=>o.w===w);
 
 /* ---------------- wardrobe catalog ---------------- */
 const SLOT_NAME = {hat:'🎩 Hat', neck:'🧣 Neck', back:'🦸 Back', trail:'✨ Trail', pet:'🐾 Pet', power:'💥 Power'};

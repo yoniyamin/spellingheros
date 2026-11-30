@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -51,7 +51,6 @@
 
 <div id="select" class="screen">
   <div id="menubar">
-    <button class="mb" data-act="words">📝 Words</button>
     <button class="mb" data-act="Y">👗 Wardrobe</button>
     <button class="mb" data-act="X">🏆 Trophies</button>
     <button class="mb" data-act="music" id="mbMusic">🎵 Music: On</button>
@@ -66,7 +65,14 @@
     <div class="hinfo"><div id="heroName"></div><div id="heroDesc"></div></div>
     <button class="arrow" data-act="right" title="next hero">▶</button>
   </div>
-  <div class="btnrow playrow"><button class="btn lg go" data-act="A">▶ PLAY!</button></div>
+  <div class="btnrow playrow">
+    <button class="wordscard" id="wordsCard" data-act="words" title="Choose the words you will spell (L1)">
+      <span class="wc-t">📝 My words <i>✏️ change</i></span>
+      <span class="wc-pics" id="wcPics"></span>
+      <span class="wc-n" id="wcN"></span>
+    </button>
+    <button class="btn lg go" data-act="A">▶ PLAY!</button>
+  </div>
   </div>
   <div class="keys chip">◀ ▶ choose a hero &nbsp;·&nbsp; <span class="b-x">✕</span> next &nbsp;·&nbsp; <span class="b-t">△</span> wardrobe &nbsp;·&nbsp; <span class="b-s">□</span> trophies &nbsp;·&nbsp; L1 words &nbsp;·&nbsp; or click a hero!</div>
 </div>
@@ -77,7 +83,7 @@
     <h2>🗺️ Where to, <span id="vHero">hero</span>?</h2>
     <div class="vlabel">Pick a place</div>
     <div id="vPlaces" class="vgrid"></div>
-    <div class="vlabel">How do you want to play?</div>
+    <div class="vlabel">How do you want to play? <button class="btn sm" data-act="words" title="Choose which words to play">📝 Change words</button></div>
     <div id="vModes" class="vmodes"></div>
     <div class="btnrow"><button class="btn" data-act="B">◀ Back</button><button class="btn lg go" data-act="A">▶ GO!</button></div>
     <div class="keys">◀ ▶ choose &nbsp;·&nbsp; ▲ ▼ places / how to play &nbsp;·&nbsp; <span class="b-x">✕</span> go &nbsp;·&nbsp; <span class="b-o">○</span> back</div>
@@ -103,12 +109,9 @@
 </div>
 
 <div id="words" class="screen">
-  <div class="panel wide">
+  <div class="panel wide wpanel">
     <h2>📝 My Spelling Words</h2>
-    <div class="wl-hint">Tick ✅ the groups you want to play - as many as you like. Click a group's name to see or change its words.</div>
-    <div id="gList" class="gl-list"></div>
     <div id="playing" class="wl-playing"></div>
-    <div id="gHead" class="gl-head"></div>
     <div class="wl-add" id="wAdd">
       <input id="wIn" placeholder="Type a word - or many: cat, dog, sun" maxlength="300" autocomplete="off" spellcheck="false">
       <input id="eIn" placeholder="🙂" maxlength="8" title="Picture for the word (an emoji). Leave empty to pick one automatically.">
@@ -121,11 +124,22 @@
         <button class="btn sm" data-wact="more" title="Close">✖</button></div>
       <div id="pkGrid"></div>
     </div>
+    <div class="wl-bar"><div id="wFilter" class="wl-filter"></div><button class="btn packbtn" data-wact="packs" title="Add the words of a ready-made pack to your list">📚 Browse word packs…</button></div>
     <div id="wList" class="wl-list"></div>
     <div id="tricky" class="wl-row tricky"></div>
-    <div class="wl-row"><span class="lbl">Words per boss:</span> <button class="btn sm" data-wact="per-">−</button> <b id="perN">5</b> <button class="btn sm" data-wact="per+">+</button></div>
-    <div class="btnrow"><button class="btn lg go" data-act="B">✔ Done</button></div>
-    <div class="keys">Click a word to hear it · ✖ removes it · 🎯 = a tricky word: it comes back more often until it is spelled right</div>
+    <div class="wl-foot">
+      <div class="wl-row"><span class="lbl">Words per boss:</span> <button class="btn sm" data-wact="per-">−</button> <b id="perN">5</b> <button class="btn sm" data-wact="per+">+</button></div>
+      <button class="btn lg go" data-act="B">✔ Done</button>
+    </div>
+    <div class="keys">✅ = played · click a word to hear it · ✖ removes it · 🎯 = a tricky word: it comes back more often until it is spelled right</div>
+  </div>
+  <div id="packs" class="overlay">
+    <div class="panel pkpanel">
+      <h2>📚 Word packs</h2>
+      <div class="wl-add"><input id="pSearch" placeholder="Search packs or words…" autocomplete="off" spellcheck="false"></div>
+      <div id="pGrid" class="pgrid"></div>
+      <div class="btnrow"><button class="btn lg go" data-wact="packsclose">✔ Close</button></div>
+    </div>
   </div>
 </div>
 
@@ -181,18 +195,18 @@
   window.addEventListener('load',function(){ if(!window.__ready) window.__showLoadError(); });
 </script>
 <!-- load order matters: the files share one global scope -->
-<script src="js/settings.js?v=10"></script>
-<script src="js/audio.js?v=10"></script>
-<script src="js/engine.js?v=10"></script>
-<script src="js/tween.js?v=10"></script>
-<script src="js/fx.js?v=10"></script>
-<script src="js/finishers.js?v=10"></script>
-<script src="js/corridor.js?v=10"></script>
-<script src="js/places.js?v=10"></script>
-<script src="js/rig.js?v=10"></script>
-<script src="js/targets.js?v=10"></script>
-<script src="js/input.js?v=10"></script>
-<script src="js/game.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
+<script src="js/settings.js?v=16"></script>
+<script src="js/audio.js?v=16"></script>
+<script src="js/engine.js?v=16"></script>
+<script src="js/tween.js?v=16"></script>
+<script src="js/fx.js?v=16"></script>
+<script src="js/finishers.js?v=16"></script>
+<script src="js/corridor.js?v=16"></script>
+<script src="js/places.js?v=16"></script>
+<script src="js/rig.js?v=16"></script>
+<script src="js/targets.js?v=16"></script>
+<script src="js/input.js?v=16"></script>
+<script src="js/game.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
 </body>
 </html>
