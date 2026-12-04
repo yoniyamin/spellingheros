@@ -1,11 +1,65 @@
-# Spelling Heroes
+<div align="center">
 
-**Play online:** [yoniyamin.github.io/spellingheros](https://yoniyamin.github.io/spellingheros/) (GitHub Pages; needs internet the first time for Babylon.js from the CDN).
+# ⚔️ Spelling Heroes
 
-A 3D spelling game for young children that runs in the browser. Pick a hero, hear a word, spell it by
-choosing the right letters, and beat a boss at the end of each level. Built with plain HTML, CSS and
-JavaScript on top of [Babylon.js](https://www.babylonjs.com/). There is no build step and no audio or
-image files; sounds, music and figures are generated in code.
+**A 3D spelling adventure for young children, right in the browser.**<br>
+Pick a hero, hear a word, spell it letter by letter, and beat a boss at the end of every level.
+
+### [▶ Play it now: yoniyamin.github.io/spellingheros](https://yoniyamin.github.io/spellingheros/)
+
+*No install, no sign-up, no build step. Works on desktop, tablet and phone (sideways).*<br>
+*(Needs internet the first time, because Babylon.js is loaded from a CDN.)*
+
+![Spelling Heroes title screen](docs/screenshots/title.png)
+
+</div>
+
+> **Reviewing the game?** Open the link above, click to start, pick a hero and press **PLAY!** then **GO!**
+> See the [quick tour for reviewers](#quick-tour-for-reviewers) for what to look at.
+
+## Contents
+
+- [Quick tour for reviewers](#quick-tour-for-reviewers)
+- [Screenshots](#screenshots)
+- [How to play](#how-to-play)
+- [Features](#features): [challenge rules](#challenge-rules), [power-ups and missions](#power-ups-missions-and-word-twists), [heroes](#heroes), [places](#places), [bosses](#bosses), [rewards](#rewards)
+- [Your own words](#your-own-words--my-spelling-words) and [tricky words](#tricky-words-reinforcement)
+- [Controls](#controls) and [phones and tablets](#phones-and-tablets)
+- [Running it locally](#running-it)
+- [For developers](#project-layout): project layout and notes for changing things
+
+## Quick tour for reviewers
+
+| If you have... | Try this |
+|---|---|
+| **1 minute** | Start the game, pick a hero, press **PLAY!** then **GO!**, and spell the first word. Wrong letters are real look-alikes (`b`/`d`, `c`/`k`), not random ones. |
+| **A few minutes** | Finish a level: beat the boss, read the spelling report and open the treasure chest. Then spend your coins in the 👗 **Wardrobe**. |
+| **10 minutes** | Open **📝 My words** and add your own words (`cat, dog, sun`). Spell one wrong on purpose and watch it come back as a 🎯 **tricky word**. |
+| **A phone or tablet** | Open the link and turn the device sideways. On an iPhone use Share → **Add to Home Screen** for full screen. |
+
+**What makes it different**
+
+- 🎯 **It teaches, not just entertains.** Mistakes are tracked per letter; hard words come back sooner and are practised as "look, cover, spell".
+- 🧒 **Made for small children.** Every word is spoken aloud, signs are big, lives are forgiving, and the timer can be turned off.
+- 🌍 **Five places, many bosses.** School, haunted forest, candy land, snowy mountain and pirate beach, each with its own scenery, music and boss.
+- 🎵 **Sound is generated in code.** Sound effects and music are synthesised live; words are read aloud with the browser's text-to-speech. No audio files.
+- 📝 **Your words, your pictures.** Parents and teachers can type any word list and pick a picture for each word.
+- ⚡ **Light and fast.** Plain HTML, CSS and JavaScript on [Babylon.js](https://www.babylonjs.com/), with graphics quality that adapts to slow devices.
+
+## Screenshots
+
+| Choose your hero | Pick a place and how to play |
+|:---:|:---:|
+| ![Hero select](docs/screenshots/select.png) | ![Where to?](docs/screenshots/where.png) |
+| **Spell the word, beat the boss** | **Right letter, instant feedback** |
+| ![Gameplay on the pirate beach](docs/screenshots/play.png) | ![Fixed it! feedback with stars](docs/screenshots/hit.png) |
+| **Wardrobe** (spend your coins) | **Your own words** |
+| ![Wardrobe](docs/screenshots/wardrobe.png) | ![Spelling words editor](docs/screenshots/words.png) |
+
+<p align="center">
+  <img src="docs/screenshots/trophies.png" alt="Trophy locker with a sticker and three stars for every word" width="50%"><br>
+  <em>Trophy locker: a sticker for every word, with up to three stars each</em>
+</p>
 
 ## How to play
 
@@ -18,7 +72,9 @@ image files; sounds, music and figures are generated in code.
    show letters, and only one is right. Click the correct sign (or press keys 1-4, or the matching pad button).
 5. **Beat the boss:** after a set number of words (4 by default, shown as the boss's hearts) a boss appears. Spell correctly to
    attack, and a finisher move plays at the end.
-5. **Report and treasure:** each level ends with a spelling report and a treasure chest with coins, stickers and prizes.
+6. **Report and treasure:** each level ends with a spelling report and a treasure chest with coins, stickers and prizes.
+
+## Features
 
 ### Challenge rules
 
@@ -72,6 +128,14 @@ fireworks and others).
 After PLAY, the **Where to?** step shows a picture card for every place (`images/places/`, screenshots of the game's own scenery)
 plus the Adventure tour and Surprise me. The scene behind it changes as you pick, and the choice is remembered. The default is the **Adventure tour**: every level moves to the
 next place (school, forest, candy, snow, beach, then round again) and each place has its own boss.
+
+<p align="center">
+  <img src="images/places/school.jpg" alt="School corridor" width="15%">
+  <img src="images/places/forest.jpg" alt="Haunted forest" width="15%">
+  <img src="images/places/candy.jpg" alt="Candy land" width="15%">
+  <img src="images/places/snow.jpg" alt="Snowy mountain" width="15%">
+  <img src="images/places/beach.jpg" alt="Pirate beach" width="15%">
+</p>
 
 | Place | Look |
 |---|---|
@@ -204,6 +268,9 @@ the browser's `localStorage` under the key `spellingHeroes_v1`.
 
 ## Project layout
 
+<details>
+<summary><b>Show the project layout</b> (for developers)</summary>
+
 ```
 ├── index.html        all screens (title, select, shop, locker, words, pause, report, reveal) and the script load order
 ├── css/style.css     look and feel
@@ -231,7 +298,12 @@ the browser's `localStorage` under the key `spellingHeroes_v1`.
 The scripts are plain (non-module) files that share one global scope, so **the load order in `index.html`
 matters**: `settings` → `audio` → `engine` → `tween` → `fx` → `corridor` → `places` → `rig` → `targets` → `input` → `game` → `main`.
 
+</details>
+
 ## Notes for changing things
+
+<details>
+<summary><b>Show the notes for changing things</b> (for developers)</summary>
 
 - **Hero names / descriptions:** the `HEROES` array in `js/rig.js`.
 - **Adding a place:** add an entry to the `PLACES` array in `js/places.js` (colours, fog, floor painter, four scenery
@@ -260,3 +332,5 @@ matters**: `settings` → `audio` → `engine` → `tween` → `fx` → `corrido
   budget of 1.6 million pixels (`PIX_BUDGET`); the automatic quality check in `js/main.js` can bring it back down.
 - **Browser cache:** `index.html` loads the scripts and the stylesheet with `?v=10`. Raise that number when you publish
   changed files, so phones and browsers fetch the new version instead of a cached old one (or use a hard refresh, Ctrl+F5).
+
+</details>
